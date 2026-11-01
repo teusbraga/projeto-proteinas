@@ -21,6 +21,18 @@ export function renderRankingList(container, products) {
     return
   }
 
+  const allOutdated = products.length > 0 && products.every(p => p.is_outdated)
+  const noticeHtml = allOutdated
+    ? `
+      <div class="ranking-outdated-notice">
+        <span class="notice-icon">⏰</span>
+        <div class="notice-body">
+          <strong class="notice-title">${escapeHtml(t('noticeNoUpdatedProductsTitle'))}</strong>
+          <span class="notice-sub"> — ${escapeHtml(t('noticeNoUpdatedProductsSub'))}</span>
+        </div>
+      </div>`
+    : ''
+
   const list = document.createElement('div')
   list.className = 'ranking-list'
 
@@ -35,6 +47,10 @@ export function renderRankingList(container, products) {
 
     const badgeClass = product.food_type === 'animal' ? 'badge-animal' : 'badge-vegetal'
     const badgeLabel = product.food_type === 'animal' ? t('badgeAnimal') : t('badgeVegetal')
+
+    const outdatedHtml = product.is_outdated
+      ? `<span class="badge badge-outdated" title="${escapeHtml(t('badgeOutdatedTitle'))}">⏰ ${escapeHtml(t('badgeOutdated'))}</span>`
+      : ''
 
     const locationText = product.store_name
       ? (product.city ? `${product.store_name} (${product.city})` : product.store_name)
@@ -65,6 +81,7 @@ export function renderRankingList(container, products) {
         </div>
         <div class="rank-meta">
           <span class="badge ${badgeClass}">${badgeLabel}</span>
+          ${outdatedHtml}
           ${distanceHtml}
           ${locationHtml}
         </div>
@@ -77,7 +94,7 @@ export function renderRankingList(container, products) {
     list.appendChild(card)
   })
 
-  container.innerHTML = ''
+  container.innerHTML = noticeHtml
   container.appendChild(list)
 }
 
@@ -116,6 +133,10 @@ export function renderPersonalRankingList(container, products, onDelete) {
     const badgeClass = product.food_type === 'animal' ? 'badge-animal' : 'badge-vegetal'
     const badgeLabel = product.food_type === 'animal' ? t('badgeAnimal') : t('badgeVegetal')
 
+    const outdatedHtml = product.is_outdated
+      ? `<span class="badge badge-outdated" title="${escapeHtml(t('badgeOutdatedTitle'))}">⏰ ${escapeHtml(t('badgeOutdated'))}</span>`
+      : ''
+
     const locationText = product.store_name
       ? (product.city ? `${product.store_name} (${product.city})` : product.store_name)
       : (product.city || '')
@@ -150,6 +171,7 @@ export function renderPersonalRankingList(container, products, onDelete) {
         <div class="rank-meta">
           <span class="badge ${badgeClass}">${badgeLabel}</span>
           ${isLocalTag}
+          ${outdatedHtml}
           ${distanceHtml}
           ${locationHtml}
         </div>
@@ -215,6 +237,10 @@ export function renderMyProductsList(container, products, onDelete) {
     const badgeClass = product.food_type === 'animal' ? 'badge-animal' : 'badge-vegetal'
     const badgeLabel = product.food_type === 'animal' ? '🥩' : '🌱'
 
+    const outdatedHtml = product.is_outdated
+      ? `<span class="badge badge-outdated" title="${escapeHtml(t('badgeOutdatedTitle'))}">⏰ ${escapeHtml(t('badgeOutdated'))}</span>`
+      : ''
+
     const locationText = product.store_name
       ? (product.city ? `${product.store_name} (${product.city})` : product.store_name)
       : (product.city || '')
@@ -226,6 +252,7 @@ export function renderMyProductsList(container, products, onDelete) {
         <div class="my-product-name">${escapeHtml(product.name)}</div>
         <div class="my-product-sub">
           <span class="badge ${badgeClass}">${badgeLabel}</span>
+          ${outdatedHtml}
           ${locationText ? `📍 ${escapeHtml(locationText)}` : ''}
         </div>
       </div>

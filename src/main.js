@@ -16,7 +16,7 @@ import { saveProduct, getMyProducts, getRanking, getLatestPins, deleteProduct, g
 import { openMapModal, closeMapModal, resetMapModal } from './ui/modal.js'
 import { showToast } from './ui/toast.js'
 import { renderRankingList, renderPersonalRankingList, renderMyProductsList } from './ui/ranking.js'
-import { compressImage, escapeHtml, googleIcon, calculateDistanceKm, cleanCityName } from './utils.js'
+import { compressImage, escapeHtml, googleIcon, calculateDistanceKm, cleanCityName, isProductOutdated } from './utils.js'
 import { initGlobalMap, updateMapTheme } from './map.js'
 import { getLocalProducts, saveLocalProduct, deleteLocalProduct, clearLocalProducts, getLocalPins } from './localRanking.js'
 import { initTheme, toggleTheme, onThemeChange } from './theme.js'
@@ -844,7 +844,10 @@ async function loadPersonalRanking() {
     drawerBadge?.classList.add('hidden')
   }
 
-  let allPersonal = [...localProducts]
+  let allPersonal = localProducts.map(p => ({
+    ...p,
+    is_outdated: isProductOutdated(p.created_at, 30),
+  }))
 
   if (state.user) {
     try {
@@ -852,6 +855,7 @@ async function loadPersonalRanking() {
       const formattedRemote = myRemote.map(p => ({
         ...p,
         is_local: false,
+        is_outdated: p.is_outdated ?? isProductOutdated(p.created_at, 30),
       }))
       allPersonal = [...allPersonal, ...formattedRemote]
     } catch (err) {

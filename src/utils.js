@@ -100,3 +100,16 @@ export function cleanCityName(inputStr) {
   }
   return str
 }
+
+/**
+ * Verifica se um registro está desatualizado (mais de maxDays dias da data de criação).
+ * @param {string|Date} createdAt
+ * @param {number} [maxDays=30]
+ * @returns {boolean}
+ */
+export function isProductOutdated(createdAt, maxDays = 30) {
+  if (!createdAt) return false
+  const time = new Date(createdAt).getTime()
+  if (isNaN(time)) return false
+  return (Date.now() - time) > (maxDays * 24 * 60 * 60 * 1000)
+}

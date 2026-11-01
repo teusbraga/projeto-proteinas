@@ -174,6 +174,7 @@ export async function initGlobalMap(containerId, pins = [], targetCoords = null)
       <div class="map-popup-card">
         ${isCheapest ? `<div class="popup-badge-gold">👑 ${t('badgeCheapest', { defaultValue: 'Campeão do Custo-Benefício' })}</div>` : ''}
         ${isPersonal ? `<div class="popup-badge-personal">👤 ${t('badgePersonalPin', { defaultValue: 'Meu Registro Pessoal' })}</div>` : ''}
+        ${pin.is_outdated ? `<div class="popup-badge-outdated">⏰ ${t('badgeOutdated', { defaultValue: 'Desatualizado' })}</div>` : ''}
         <h4 class="popup-product-title">${escapeHtml(pin.product_name || 'Produto')}</h4>
         <p class="popup-place-name">📍 ${escapeHtml(pin.place_name || 'Local informado')}${pin.city ? ` — ${escapeHtml(pin.city)}` : ''}</p>
         ${priceFormatted ? `<div class="popup-price-tag">${priceFormatted}</div>` : ''}

@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js'
-import { cleanCityName } from './utils.js'
+import { cleanCityName, isProductOutdated } from './utils.js'
 
 // ============================================================
 // SAVE
@@ -118,12 +118,16 @@ export async function getMyProducts(userId) {
   }
 
   if (error) throw error
-  return (data ?? []).map(p => ({ ...p, currency: p.currency || 'BRL' }))
+  return (data ?? []).map(p => ({
+    ...p,
+    currency: p.currency || 'BRL',
+    is_outdated: isProductOutdated(p.created_at, 30),
+  }))
 }
 
 /**
  * Busca o ranking público ordenado pelo menor preço/g proteína.
- * Aplica a regra de expiração de 30 dias (apenas produtos recentes).
+ * Produtos com mais de 30 dias continuam visíveis, porém sinalizados com is_outdated = true.
  *
  * @param {Object}  [opts]
  * @param {string}  [opts.foodType] - 'animal' | 'vegetal' | null (todos)
@@ -132,9 +136,6 @@ export async function getMyProducts(userId) {
  * @param {number}  [opts.limit]
  */
 export async function getRanking({ foodType = null, currency = 'BRL', city = null, limit = 60 } = {}) {
-  // Limite de 30 dias atrás
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-
   const runQuery = async (includeCurrencyColumn = true) => {
     const fields = includeCurrencyColumn
       ? 'id, name, brand, food_type, price_per_g_protein, photo_url, store_name, city, latitude, longitude, currency, created_at'
@@ -144,7 +145,6 @@ export async function getRanking({ foodType = null, currency = 'BRL', city = nul
       .from('products')
       .select(fields)
       .eq('is_active', true)
-      .gte('created_at', thirtyDaysAgo)
 
     if (foodType && foodType !== 'all') {
       query = query.eq('food_type', foodType)
@@ -174,7 +174,11 @@ export async function getRanking({ foodType = null, currency = 'BRL', city = nul
   }
 
   if (error) throw error
-  return (data ?? []).map(p => ({ ...p, currency: p.currency || 'BRL' }))
+  return (data ?? []).map(p => ({
+    ...p,
+    currency: p.currency || 'BRL',
+    is_outdated: isProductOutdated(p.created_at, 30),
+  }))
 }
 
 /**
@@ -260,6 +264,7 @@ export async function getLatestPins(limit = 100, city = null, currency = 'BRL') 
     price_per_g: p.price_per_g_protein,
     currency: p.currency || 'BRL',
     created_at: p.created_at,
+    is_outdated: isProductOutdated(p.created_at, 30),
   }))
 }
 
